@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sabirač beleški (iPhone Notes / Notepad)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 1020px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+      background: #f4f6f9;
+      color: #1f2937;
+    }
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    .sub { color: #6b7280; margin-top: 0; font-size: 14px; line-height: 1.45; }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 16px;
+    }
+    textarea {
+      width: 100%;
+      height: 190px;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13.5px;
+      resize: vertical;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    button, .file-label {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #e5e7eb; color: #374151; }
+    .btn-secondary:hover { background: #d1d5db; }
+    .file-label { background: #0f766e; color: #fff; }
+    .file-label:hover { background: #0d9488; }
+    input[type="file"] { display: none; }
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: #374151;
+    }
+    .toggles label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .formula-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      padding: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+    .formula-box label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+    .formula-box input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .order-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .order-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-weight: 600;
+      cursor: grab;
+    }
+    .order-chip button {
+      padding: 1px 5px;
+      font-size: 11px;
+      background: #f3f4f6;
+      color: #374151;
+      border-radius: 4px;
+    }
+    .summary-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .summary-box {
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+    }
+    .summary-box.rsd { border-color: #99f6e4; background: #f0fdfa; }
+    .summary-box.eur { border-color: #fde68a; background: #fffbeb; }
+    .summary-box .kicker { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: #1e40af; }
+    .summary-box.rsd .kicker { color: #0f766e; }
+    .summary-box.eur .kicker { color: #92400e; }
+    .summary-box .big { font-size: 25px; font-weight: 800; color: #111827; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .summary-box .desc { font-size: 12px; color: #4b5563; margin-top: 3px; line-height: 1.35; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 11px;
+      text-align: center;
+    }
+    .stat.highlight { background: #eff6ff; border-color: #bfdbfe; }
+    .stat .label { font-size: 11.5px; text-transform: uppercase; color: #6b7280; font-weight: 700; }
+    .stat .val { font-size: 20px; font-weight: 700; color: #111827; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .stat .subval { font-size: 11.5px; color: #374151; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+    th { background: #f9fafb; font-size: 12px; text-transform: uppercase; color: #6b7280; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.total-rsd td { background: #f0fdfa; font-weight: 700; color: #0f766e; border-top: 2px solid #99f6e4; }
+    tr.total-eur td { background: #fffbeb; font-weight: 700; color: #92400e; }
+    .log-box {
+      max-height: 240px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 10px;
+      background: #fafafa;
+    }
+    .log-row { padding: 4px 0; border-bottom: 1px dashed #e5e7eb; }
+    .tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .tag-OSTALO { background: #dbeafe; color: #1e40af; }
+    .tag-CADCAM_KR { background: #e0e7ff; color: #3730a3; }
+    .tag-MKK { background: #dcfce7; color: #166534; }
+    .tag-BMK { background: #fef3c7; color: #92400e; }
+    .tag-LN { background: #f3e8ff; color: #6b21a8; }
+    .tag-SPLINT { background: #ffe4e6; color: #9f1239; }
+    .tag-IMPLANT { background: #ccfbf1; color: #115e59; }
+    .tag-SKIP { background: #e5e7eb; color: #4b5563; }
+    .muted { color: #6b7280; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Sabirač beleški (ceo mesec)</h1>
+  <p class="sub">
+    Daje <strong>osnovni zbir</strong> (kao do sada) i <strong>dodatni račun</strong> odvojen u <strong>RSD</strong> i <strong>EUR</strong>:
+    <code>(Ukupno × 0,33 - 62.000) + BMK×4.000 + CADCAM KR×200 + LN×1.200</code> i
+    <code>MKK×25 + SPLINT×5 + IMPLANT×80</code>.
+  </p>
+
+  <div class="card">
+    <textarea id="input" placeholder="Primer mesečne beleške:
+01.12.2026.
+Marko Marković - 300.000 (4 pl, zub 46), 2 cadcam kr, 2 mkk, 4 bmk
+Petar Petrović - 50.000 (konsultacija), 1 splint i 1 implantat
+
+02.12.
+Ana Anić - 120.000 (2 pl), cadcam kr, mkk, 2 ln"></textarea>
+
+    <div class="toggles">
+      <label><input type="checkbox" id="ignoreDates" checked> Ignoriši datume</label>
+      <label><input type="checkbox" id="ignoreParens" checked> Ignoriši zagrade <code>(...)</code> i <code>[...]</code></label>
+      <label><input type="checkbox" id="dotThousands" checked> Tačka je separator hiljada (300.000 = 300000)</label>
+    </div>
+
+    <div class="formula-bar">
+      <div class="formula-box">
+        <label for="ukupnoMult">Množilac za Ukupno</label>
+        <input id="ukupnoMult" type="number" step="any" oninput="sacuvajParametre()">
+      </div>
+      <div class="formula-box">
+        <label for="ukupnoDeduct">Oduzima se od Ukupno (RSD)</label>
+        <input id="ukupnoDeduct" type="number" step="any" oninput="sacuvajParametre()">
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-primary" onclick="izracunaj()">Saberi</button>
+      <label class="file-label" for="fileInput">Učitaj .txt / .csv</label>
+      <input type="file" id="fileInput" accept=".txt,.csv,text/plain" onchange="ucitajFajl(event)">
+      <button class="btn-secondary" onclick="ucitajPrimer()">Učitaj primer</button>
+      <button class="btn-secondary" onclick="resetParametre()">Resetuj formulu</button>
+      <button class="btn-secondary" onclick="resetRedosled()">Resetuj raspored</button>
+      <button class="btn-secondary" onclick="ocisti()">Obriši sve</button>
+    </div>
+  </div>
+
+  <div id="rezultat" style="display:none;">
+    <div class="card">
+      <div class="summary-pair" id="summaryPair"></div>
+      <div class="order-bar" id="orderBar"></div>
+      <div class="grid" id="cards"></div>
+      <div id="tabelaWrap"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong>Detaljna provera po redovima</strong>
+        <span class="muted" id="skipInfo"></span>
+      </div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </div>
+
+  <script>
+    const PODRAZUMEVANI_RED = ["OSTALO", "CADCAM_KR", "MKK", "BMK", "LN", "SPLINT", "IMPLANT"];
+    const STORAGE_ORDER = "sabirac_beleski_redosled_v1";
+    const STORAGE_PARAMS = "sabirac_beleski_parametri_v3";
+
+    const CENOVNIK = {
+      CADCAM_KR: { val: 200, cur: "RSD" },
+      BMK:       { val: 4000, cur: "RSD" },
+      LN:        { val: 1200, cur: "RSD" },
+      MKK:       { val: 25, cur: "EUR" },
+      SPLINT:    { val: 5, cur: "EUR" },
+      IMPLANT:   { val: 80, cur: "EUR" }
+    };
+
+    const NAZIVI = {
+      OSTALO: "Ukupno",
+      CADCAM_KR: "CADCAM KR",
+      MKK: "MKK",
+      BMK: "BMK",
+      LN: "LN",
+      SPLINT: "SPLINT",
+      IMPLANT: "IMPLANT"
+    };
+
+    const DEFAULT_PARAMS = { mult: 0.33, deduct: 62000 };
+
+    let redosled = ucitajRedosled();
+    let parametri = ucitajParametre();
+    let poslednjiPodaci = null;
+    let draggedKey = null;
+
+    function ucitajRedosled() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_ORDER) || "null");
+        if (Array.isArray(s) && s.length === PODRAZUMEVANI_RED.length &&
+            PODRAZUMEVANI_RED.every(k => s.includes(k))) return s;
+      } catch (_) {}
+      return [...PODRAZUMEVANI_RED];
+    }
+
+    function sacuvajRedosled() {
+      try { localStorage.setItem(STORAGE_ORDER, JSON.stringify(redosled)); } catch (_) {}
+    }
+
+    function ucitajParametre() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_PARAMS) || "null");
+        if (s && typeof s === "object") {
+          return {
+            mult: Number.isFinite(parseFloat(s.mult)) ? parseFloat(s.mult) : DEFAULT_PARAMS.mult,
+            deduct: Number.isFinite(parseFloat(s.deduct)) ? parseFloat(s.deduct) : DEFAULT_PARAMS.deduct
+          };
+        }
+      } catch (_) {}
+      return { ...DEFAULT_PARAMS };
+    }
+
+    function upisiParametreUInpute() {
+      document.getElementById("ukupnoMult").value = parametri.mult;
+      document.getElementById("ukupnoDeduct").value = parametri.deduct;
+    }
+
+    function sacuvajParametre() {
+      parametri = {
+        mult: parseFloat(String(document.getElementById("ukupnoMult").value).replace(",", ".")) || 0,
+        deduct: parseFloat(String(document.getElementById("ukupnoDeduct").value).replace(",", ".")) || 0
+      };
+      try { localStorage.setItem(STORAGE_PARAMS, JSON.stringify(parametri)); } catch (_) {}
+      if (poslednjiPodaci) renderPrikaz();
+    }
+
+    function resetParametre() {
+      parametri = { ...DEFAULT_PARAMS };
+      try { localStorage.setItem(STORAGE_PARAMS, JSON.stringify(parametri)); } catch (_) {}
+      upisiParametreUInpute();
+      if (poslednjiPodaci) renderPrikaz();
+    }
+
+    function resetRedosled() {
+      redosled = [...PODRAZUMEVANI_RED];
+      sacuvajRedosled();
+      if (poslednjiPodaci) renderPrikaz();
+    }
+
+    function pomeri(idx, delta) {
+      const noviIdx = idx + delta;
+      if (noviIdx < 0 || noviIdx >= redosled.length) return;
+      [redosled[idx], redosled[noviIdx]] = [redosled[noviIdx], redosled[idx]];
+      sacuvajRedosled();
+      renderPrikaz();
+    }
+
+    function ucitajFajl(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById("input").value = e.target.result;
+        izracunaj();
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function ucitajPrimer() {
+      document.getElementById("input").value = `01.12.2026.
+Marko Marković - 300.000 (4 pl, zub 46), 2 cadcam kr, 2 mkk, 4 bmk
+Petar Petrović - 50.000 (konsultacija), 1 splint i 1 implantat
+
+02.12.
+Ana Anić - 120.000 (2 pl), cadcam kr, mkk, 2 ln`;
+      izracunaj();
+    }
+
+    function ocisti() {
+      document.getElementById("input").value = "";
+      document.getElementById("rezultat").style.display = "none";
+      document.getElementById("fileInput").value = "";
+      poslednjiPodaci = null;
+    }
+
+    function parseBroj(str, dotThousands) {
+      let s = str.trim();
+      if (dotThousands && /^\d{1,3}(?:\.\d{3})+$/.test(s)) {
+        return parseFloat(s.replace(/\./g, ""));
+      }
+      return parseFloat(s.replace(",", ".")) || 0;
+    }
+
+    function formatBroj(n) {
+      return Number(n).toLocaleString("sr-RS", { maximumFractionDigits: 2 });
+    }
+
+    function ukloniDatume(tekst) {
+      const nadjeni = [];
+      let rez = tekst.replace(/\b\d{4}[.\-/]\d{1,2}[.\-/]\d{1,2}\.?\b/g, m => { nadjeni.push(m); return " "; });
+      rez = rez.replace(/\b\d{1,2}\s*[.\-/]\s*\d{1,2}\s*[.\-/]\s*\d{2,4}\.?/g, m => { nadjeni.push(m); return " "; });
+      rez = rez.replace(/\b(?:0?[1-9]|[12]\d|3[01])\s*[./]\s*(?:0?[1-9]|1[0-2])\.?(?=\s|$|[-:;,])/g, m => { nadjeni.push(m); return " "; });
+      return { tekst: rez, datumi: nadjeni };
+    }
+
+    function izracunaj() {
+      const siroviTekst = document.getElementById("input").value;
+      const ignoreDates = document.getElementById("ignoreDates").checked;
+      const ignoreParens = document.getElementById("ignoreParens").checked;
+      const dotThousands = document.getElementById("dotThousands").checked;
+
+      const zbir = { OSTALO: 0, CADCAM_KR: 0, MKK: 0, BMK: 0, LN: 0, SPLINT: 0, IMPLANT: 0 };
+      const unosi = { OSTALO: 0, CADCAM_KR: 0, MKK: 0, BMK: 0, LN: 0, SPLINT: 0, IMPLANT: 0 };
+      const log = [];
+      let ukupnoDatuma = 0;
+
+      for (const sirova of siroviTekst.split(/\r?\n/)) {
+        const original = sirova.trim();
+        if (!original) continue;
+
+        let radna = original;
+        if (ignoreParens) radna = radna.replace(/\([^)]*\)/g, " ").replace(/\[[^\]]*\]/g, " ");
+
+        let datumiURedu = [];
+        if (ignoreDates) {
+          const d = ukloniDatume(radna);
+          radna = d.tekst;
+          datumiURedu = d.datumi;
+          ukupnoDatuma += datumiURedu.length;
+        }
+
+        const delovi = radna.split(/[,;]+|\s+i\s+/i).map(p => p.trim()).filter(Boolean);
+        let nadjenoURedu = false;
+
+        for (const deo of delovi) {
+          const matchCadcam = deo.match(/\bcad\s*\/?\s*cam[\s._-]*kr\b/i);
+          const matchKat = matchCadcam || deo.match(/\b(mkk|bmk|ln|splint|implant(?:at|a|i)?)\b/i);
+
+          if (matchKat) {
+            const kat = matchCadcam
+              ? "CADCAM_KR"
+              : (matchKat[1].toUpperCase().startsWith("IMPLANT") ? "IMPLANT" : matchKat[1].toUpperCase());
+            const bezKat = deo.replace(matchKat[0], " ");
+            const brojMatch = bezKat.match(/\d+(?:[.,]\d+)*/);
+            const kol = brojMatch ? parseBroj(brojMatch[0], dotThousands) : 1;
+
+            zbir[kat] += kol;
+            unosi[kat] += 1;
+            nadjenoURedu = true;
+            log.push(`<div class="log-row"><span class="tag tag-${kat}">${NAZIVI[kat]}</span>+${formatBroj(kol)} ← "${deo}"</div>`);
+          } else {
+            const brojevi = deo.match(/\d+(?:[.,]\d+)*/g);
+            if (brojevi) {
+              for (const b of brojevi) {
+                const v = parseBroj(b, dotThousands);
+                if (v > 0) {
+                  zbir.OSTALO += v;
+                  unosi.OSTALO += 1;
+                  nadjenoURedu = true;
+                  log.push(`<div class="log-row"><span class="tag tag-OSTALO">Ukupno</span>+${formatBroj(v)} ← "${deo}"</div>`);
+                }
+              }
+            }
+          }
+        }
+
+        if (!nadjenoURedu && datumiURedu.length > 0) {
+          log.push(`<div class="log-row"><span class="tag tag-SKIP">DATUM</span>Preskočeno: ${datumiURedu.join(", ")}</div>`);
+        }
+      }
+
+      poslednjiPodaci = { zbir, unosi, log, ukupnoDatuma, ignoreDates };
+      renderPrikaz();
+      document.getElementById("rezultat").style.display = "block";
+    }
+
+    function renderPrikaz() {
+      if (!poslednjiPodaci) return;
+      const { zbir, unosi, log, ukupnoDatuma, ignoreDates } = poslednjiPodaci;
+
+      const ukupnoKorigovano = (zbir.OSTALO * parametri.mult) - parametri.deduct;
+      const stavkeRSD = Object.entries(CENOVNIK)
+        .filter(([, cfg]) => cfg.cur === "RSD")
+        .reduce((acc, [k, cfg]) => acc + (zbir[k] * cfg.val), 0);
+
+      const ukupnoRSD = ukupnoKorigovano + stavkeRSD;
+      const ukupnoEUR = Object.entries(CENOVNIK)
+        .filter(([, cfg]) => cfg.cur === "EUR")
+        .reduce((acc, [k, cfg]) => acc + (zbir[k] * cfg.val), 0);
+
+      document.getElementById("summaryPair").innerHTML = `
+        <div class="summary-box">
+          <div class="kicker">1. Rezultat — Osnovni zbir (Ukupno)</div>
+          <div class="big">${formatBroj(zbir.OSTALO)}</div>
+          <div class="desc">Ostale cifre + zasebni komadi stavki ispod</div>
+        </div>
+        <div class="summary-box rsd">
+          <div class="kicker">2. Rezultat — Dinari (RSD)</div>
+          <div class="big">${formatBroj(ukupnoRSD)} RSD</div>
+          <div class="desc">(${formatBroj(zbir.OSTALO)} × ${parametri.mult} - ${formatBroj(parametri.deduct)}) + stavke RSD (${formatBroj(stavkeRSD)})</div>
+        </div>
+        <div class="summary-box eur">
+          <div class="kicker">2. Rezultat — Evri (EUR)</div>
+          <div class="big">${formatBroj(ukupnoEUR)} EUR</div>
+          <div class="desc">MKK×25 + SPLINT×5 + IMPLANT×80</div>
+        </div>
+      `;
+
+      const orderBar = document.getElementById("orderBar");
+      orderBar.innerHTML = `<span class="muted">Raspored:</span>` + redosled.map((k, idx) => `
+        <span class="order-chip" draggable="true" data-key="${k}">
+          ${NAZIVI[k]}
+          <button type="button" onclick="pomeri(${idx}, -1)">↑</button>
+          <button type="button" onclick="pomeri(${idx}, 1)">↓</button>
+        </span>
+      `).join("");
+
+      orderBar.querySelectorAll(".order-chip").forEach(chip => {
+        chip.addEventListener("dragstart", () => { draggedKey = chip.dataset.key; });
+        chip.addEventListener("dragover", e => e.preventDefault());
+        chip.addEventListener("drop", () => {
+          const targetKey = chip.dataset.key;
+          if (!draggedKey || draggedKey === targetKey) return;
+          const from = redosled.indexOf(draggedKey);
+          const to = redosled.indexOf(targetKey);
+          redosled.splice(from, 1);
+          redosled.splice(to, 0, draggedKey);
+          draggedKey = null;
+          sacuvajRedosled();
+          renderPrikaz();
+        });
+      });
+
+      document.getElementById("cards").innerHTML = redosled.map(k => {
+        let sub = "";
+        if (k === "OSTALO") {
+          sub = `<div class="subval">Korigovano: ${formatBroj(ukupnoKorigovano)} RSD</div>`;
+        } else {
+          const cfg = CENOVNIK[k];
+          sub = `<div class="subval">${formatBroj(zbir[k] * cfg.val)} ${cfg.cur}</div>`;
+        }
+        return `
+          <div class="stat ${k === "OSTALO" ? "highlight" : ""}">
+            <div class="label">${NAZIVI[k]}</div>
+            <div class="val">${formatBroj(zbir[k])}</div>
+            ${sub}
+          </div>
+        `;
+      }).join("");
+
+      const redovi = redosled.map(k => {
+        if (k === "OSTALO") {
+          return `
+            <tr>
+              <td><strong>Ukupno</strong></td>
+              <td class="num">${unosi[k]}</td>
+              <td class="num"><strong>${formatBroj(zbir.OSTALO)}</strong></td>
+              <td class="num">× ${parametri.mult} - ${formatBroj(parametri.deduct)}</td>
+              <td class="num"><strong>${formatBroj(ukupnoKorigovano)} RSD</strong></td>
+            </tr>
+          `;
+        }
+        const cfg = CENOVNIK[k];
+        return `
+          <tr>
+            <td><strong>${NAZIVI[k]}</strong></td>
+            <td class="num">${unosi[k]}</td>
+            <td class="num"><strong>${formatBroj(zbir[k])}</strong></td>
+            <td class="num">${formatBroj(cfg.val)} ${cfg.cur}</td>
+            <td class="num"><strong>${formatBroj(zbir[k] * cfg.val)} ${cfg.cur}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("tabelaWrap").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Stavka</th>
+              <th class="num">Unosa</th>
+              <th class="num">Zbir (1. rezultat)</th>
+              <th class="num">Formula / Vrednost</th>
+              <th class="num">Doprinos (2. rezultat)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${redovi}
+            <tr class="total-rsd">
+              <td colspan="4">2. REZULTAT — UKUPNO DINARI (RSD)</td>
+              <td class="num">${formatBroj(ukupnoRSD)} RSD</td>
+            </tr>
+            <tr class="total-eur">
+              <td colspan="4">2. REZULTAT — UKUPNO EVRI (EUR)</td>
+              <td class="num">${formatBroj(ukupnoEUR)} EUR</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById("skipInfo").textContent = ignoreDates
+        ? `Preskočeno datuma: ${ukupnoDatuma}`
+        : `Ignorisanje datuma isključeno`;
+
+      document.getElementById("logBox").innerHTML = log.length
+        ? log.join("")
+        : `<div class="muted">Nema pronađenih stavki za sabiranje.</div>`;
+    }
+
+    upisiParametreUInpute();
+  </script>
+</body>
+</html>
