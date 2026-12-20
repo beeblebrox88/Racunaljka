@@ -194,7 +194,9 @@
 </head>
 <body>
   <h1>Računaljka</h1>
- 
+
+  <div class="card">
+    <textarea id="input"></textarea>
 
     <div class="toggles">
       <label><input type="checkbox" id="ignoreDates" checked> Ignoriši datume</label>
@@ -218,6 +220,7 @@
       <label class="file-label" for="fileInput">Učitaj .txt / .csv</label>
       <input type="file" id="fileInput" accept=".txt,.csv,text/plain" onchange="ucitajFajl(event)">
       <button class="btn-secondary" onclick="ucitajPrimer()">Učitaj primer</button>
+      <button class="btn-secondary" onclick="ocistiUnos()">Očisti unos</button>
       <button class="btn-secondary" onclick="resetParametre()">Resetuj formulu</button>
       <button class="btn-secondary" onclick="resetRedosled()">Resetuj raspored</button>
       <button class="btn-secondary" onclick="ocisti()">Obriši sve</button>
@@ -352,6 +355,12 @@ Petar Petrović - 50.000 (konsultacija), 1 splint i 1 implantat
 02.12.
 Ana Anić - 120.000 (2 pl), cadcam kr, mkk, 2 ln`;
       izracunaj();
+    }
+
+    function ocistiUnos() {
+      document.getElementById("input").value = "";
+      document.getElementById("fileInput").value = "";
+      document.getElementById("input").focus();
     }
 
     function ocisti() {
