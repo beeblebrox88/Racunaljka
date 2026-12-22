@@ -138,7 +138,6 @@
     .summary-box.rsd .kicker { color: #0f766e; }
     .summary-box.eur .kicker { color: #92400e; }
     .summary-box .big { font-size: 25px; font-weight: 800; color: #111827; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .summary-box .desc { font-size: 12px; color: #4b5563; margin-top: 3px; line-height: 1.35; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
@@ -477,19 +476,16 @@ Ana Anić - 120.000 (2 pl), cadcam kr, mkk, 2 ln`;
 
       document.getElementById("summaryPair").innerHTML = `
         <div class="summary-box">
-          <div class="kicker">1. Rezultat — Osnovni zbir (Ukupno)</div>
+          <div class="kicker">UKUPNO</div>
           <div class="big">${formatBroj(zbir.OSTALO)}</div>
-          <div class="desc">Ostale cifre + zasebni komadi stavki ispod</div>
         </div>
         <div class="summary-box rsd">
-          <div class="kicker">2. Rezultat — Dinari (RSD)</div>
+          <div class="kicker">Dinari (RSD)</div>
           <div class="big">${formatBroj(ukupnoRSD)} RSD</div>
-          <div class="desc">(${formatBroj(zbir.OSTALO)} × ${parametri.mult} - ${formatBroj(parametri.deduct)}) + stavke RSD (${formatBroj(stavkeRSD)})</div>
         </div>
         <div class="summary-box eur">
-          <div class="kicker">2. Rezultat — Evri (EUR)</div>
+          <div class="kicker">Euri (EUR)</div>
           <div class="big">${formatBroj(ukupnoEUR)} EUR</div>
-          <div class="desc">MKK×25 + SPLINT×5 + IMPLANT×80</div>
         </div>
       `;
 
@@ -540,8 +536,8 @@ Ana Anić - 120.000 (2 pl), cadcam kr, mkk, 2 ln`;
           return `
             <tr>
               <td><strong>Ukupno</strong></td>
-              <td class="num">${unosi[k]}</td>
               <td class="num"><strong>${formatBroj(zbir.OSTALO)}</strong></td>
+              <td class="num">${unosi[k]}</td>
               <td class="num">× ${parametri.mult} - ${formatBroj(parametri.deduct)}</td>
               <td class="num"><strong>${formatBroj(ukupnoKorigovano)} RSD</strong></td>
             </tr>
@@ -551,8 +547,8 @@ Ana Anić - 120.000 (2 pl), cadcam kr, mkk, 2 ln`;
         return `
           <tr>
             <td><strong>${NAZIVI[k]}</strong></td>
-            <td class="num">${unosi[k]}</td>
             <td class="num"><strong>${formatBroj(zbir[k])}</strong></td>
+            <td class="num">${unosi[k]}</td>
             <td class="num">${formatBroj(cfg.val)} ${cfg.cur}</td>
             <td class="num"><strong>${formatBroj(zbir[k] * cfg.val)} ${cfg.cur}</strong></td>
           </tr>
@@ -564,20 +560,20 @@ Ana Anić - 120.000 (2 pl), cadcam kr, mkk, 2 ln`;
           <thead>
             <tr>
               <th>Stavka</th>
+              <th class="num">Zbir</th>
               <th class="num">Unosa</th>
-              <th class="num">Zbir (1. rezultat)</th>
-              <th class="num">Formula / Vrednost</th>
-              <th class="num">Doprinos (2. rezultat)</th>
+              <th class="num">Vrednost</th>
+              <th class="num">Doprinos</th>
             </tr>
           </thead>
           <tbody>
             ${redovi}
             <tr class="total-rsd">
-              <td colspan="4">2. REZULTAT — UKUPNO DINARI (RSD)</td>
+              <td colspan="4">UKUPNO DINARI (RSD)</td>
               <td class="num">${formatBroj(ukupnoRSD)} RSD</td>
             </tr>
             <tr class="total-eur">
-              <td colspan="4">2. REZULTAT — UKUPNO EVRI (EUR)</td>
+              <td colspan="4">UKUPNO EURI (EUR)</td>
               <td class="num">${formatBroj(ukupnoEUR)} EUR</td>
             </tr>
           </tbody>
