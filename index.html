@@ -155,7 +155,7 @@
     .stat .label { font-size: 11.5px; text-transform: uppercase; color: #6b7280; font-weight: 700; }
     .stat .val { font-size: 20px; font-weight: 700; color: #111827; margin-top: 4px; font-variant-numeric: tabular-nums; }
     .stat .subval { font-size: 11.5px; color: #374151; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 16px; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
     th { background: #f9fafb; font-size: 12px; text-transform: uppercase; color: #6b7280; }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -184,6 +184,7 @@
     .tag-CADCAM_KR { background: #e0e7ff; color: #3730a3; }
     .tag-MKK { background: #dcfce7; color: #166534; }
     .tag-BMK { background: #fef3c7; color: #92400e; }
+    .tag-TOT_PROTEZA { background: #ffedd5; color: #9a3412; }
     .tag-LN { background: #f3e8ff; color: #6b21a8; }
     .tag-SPLINT { background: #ffe4e6; color: #9f1239; }
     .tag-IMPLANT { background: #ccfbf1; color: #115e59; }
@@ -229,9 +230,9 @@
   <div id="rezultat" style="display:none;">
     <div class="card">
       <div class="summary-pair" id="summaryPair"></div>
+      <div id="tabelaWrap"></div>
       <div class="order-bar" id="orderBar"></div>
       <div class="grid" id="cards"></div>
-      <div id="tabelaWrap"></div>
     </div>
 
     <div class="card">
@@ -244,17 +245,18 @@
   </div>
 
   <script>
-    const PODRAZUMEVANI_RED = ["OSTALO", "CADCAM_KR", "MKK", "BMK", "LN", "SPLINT", "IMPLANT"];
-    const STORAGE_ORDER = "sabirac_beleski_redosled_v1";
+    const PODRAZUMEVANI_RED = ["OSTALO", "CADCAM_KR", "MKK", "BMK", "TOT_PROTEZA", "LN", "SPLINT", "IMPLANT"];
+    const STORAGE_ORDER = "sabirac_beleski_redosled_v2";
     const STORAGE_PARAMS = "sabirac_beleski_parametri_v4";
 
     const CENOVNIK = {
-      CADCAM_KR: { val: 200, cur: "RSD" },
-      BMK:       { val: 4000, cur: "RSD" },
-      LN:        { val: 1200, cur: "RSD" },
-      MKK:       { val: 25, cur: "EUR" },
-      SPLINT:    { val: 5, cur: "EUR" },
-      IMPLANT:   { val: 80, cur: "EUR" }
+      CADCAM_KR:   { val: 200,  cur: "RSD" },
+      BMK:         { val: 4000, cur: "RSD" },
+      TOT_PROTEZA: { val: 8400, cur: "RSD" },
+      LN:          { val: 1200, cur: "RSD" },
+      MKK:         { val: 25,   cur: "EUR" },
+      SPLINT:      { val: 5,    cur: "EUR" },
+      IMPLANT:     { val: 80,   cur: "EUR" }
     };
 
     const NAZIVI = {
@@ -262,6 +264,7 @@
       CADCAM_KR: "CADCAM KR",
       MKK: "MKK",
       BMK: "BMK",
+      TOT_PROTEZA: "TOT PROTEZA",
       LN: "LN",
       SPLINT: "SPLINT",
       IMPLANT: "IMPLANT"
@@ -348,7 +351,7 @@
 
     function ucitajPrimer() {
       document.getElementById("input").value = `01.12.2026.
-Marko Marković - 300.000 (4 pl, zub 46), 2 cadcam kr, 2 mkk, 4 bmk
+Marko Marković - 300.000 (4 pl, zub 46), 2 cadcam kr, 2 mkk, 4 bmk, tot proteza
 Petar Petrović - 50.000 (konsultacija), 1 splint i 1 implantat
 
 02.12.
@@ -395,8 +398,8 @@ Ana Anić - 120.000 (2 pl), cadcam kr, mkk, 2 ln`;
       const ignoreParens = document.getElementById("ignoreParens").checked;
       const dotThousands = document.getElementById("dotThousands").checked;
 
-      const zbir = { OSTALO: 0, CADCAM_KR: 0, MKK: 0, BMK: 0, LN: 0, SPLINT: 0, IMPLANT: 0 };
-      const unosi = { OSTALO: 0, CADCAM_KR: 0, MKK: 0, BMK: 0, LN: 0, SPLINT: 0, IMPLANT: 0 };
+      const zbir = { OSTALO: 0, CADCAM_KR: 0, MKK: 0, BMK: 0, TOT_PROTEZA: 0, LN: 0, SPLINT: 0, IMPLANT: 0 };
+      const unosi = { OSTALO: 0, CADCAM_KR: 0, MKK: 0, BMK: 0, TOT_PROTEZA: 0, LN: 0, SPLINT: 0, IMPLANT: 0 };
       const log = [];
       let ukupnoDatuma = 0;
 
@@ -420,12 +423,15 @@ Ana Anić - 120.000 (2 pl), cadcam kr, mkk, 2 ln`;
 
         for (const deo of delovi) {
           const matchCadcam = deo.match(/\bcad\s*\/?\s*cam[\s._-]*kr\b/i);
-          const matchKat = matchCadcam || deo.match(/\b(mkk|bmk|ln|splint|implant(?:at|a|i)?)\b/i);
+          const matchTot = deo.match(/\btot(?:al)?[\s._-]*protez(?:a|e|u|om|i)?\b/i);
+          const matchKat = matchCadcam || matchTot || deo.match(/\b(mkk|bmk|ln|splint|implant(?:at|a|i)?)\b/i);
 
           if (matchKat) {
             const kat = matchCadcam
               ? "CADCAM_KR"
-              : (matchKat[1].toUpperCase().startsWith("IMPLANT") ? "IMPLANT" : matchKat[1].toUpperCase());
+              : (matchTot
+                ? "TOT_PROTEZA"
+                : (matchKat[1].toUpperCase().startsWith("IMPLANT") ? "IMPLANT" : matchKat[1].toUpperCase()));
             const bezKat = deo.replace(matchKat[0], " ");
             const brojMatch = bezKat.match(/\d+(?:[.,]\d+)*/);
             const kol = brojMatch ? parseBroj(brojMatch[0], dotThousands) : 1;
