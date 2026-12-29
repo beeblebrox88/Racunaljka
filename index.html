@@ -159,6 +159,7 @@
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
     th { background: #f9fafb; font-size: 12px; text-transform: uppercase; color: #6b7280; }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.zero-row td { color: #9ca3af; }
     tr.total-rsd td { background: #f0fdfa; font-weight: 700; color: #0f766e; border-top: 2px solid #99f6e4; }
     tr.total-eur td { background: #fffbeb; font-weight: 700; color: #92400e; }
     .log-box {
@@ -520,7 +521,13 @@ Ana Anić - 120.000 (2 pl), cadcam kr, mkk, 2 ln`;
         });
       });
 
-      document.getElementById("cards").innerHTML = redosled.map(k => {
+      const dinamickiRed = [...redosled].sort((a, b) => {
+        const aZero = (zbir[a] || 0) === 0 ? 1 : 0;
+        const bZero = (zbir[b] || 0) === 0 ? 1 : 0;
+        return aZero - bZero;
+      });
+
+      document.getElementById("cards").innerHTML = dinamickiRed.map(k => {
         let sub = "";
         if (k === "OSTALO") {
           sub = `<div class="subval">Korigovano: ${formatBroj(ukupnoKorigovano)} RSD</div>`;
@@ -537,10 +544,11 @@ Ana Anić - 120.000 (2 pl), cadcam kr, mkk, 2 ln`;
         `;
       }).join("");
 
-      const redovi = redosled.map(k => {
+      const redovi = dinamickiRed.map(k => {
+        const zeroClass = (zbir[k] || 0) === 0 ? ' class="zero-row"' : "";
         if (k === "OSTALO") {
           return `
-            <tr>
+            <tr${zeroClass}>
               <td><strong>Ukupno</strong></td>
               <td class="num"><strong>${formatBroj(zbir.OSTALO)}</strong></td>
               <td class="num">${unosi[k]}</td>
@@ -551,7 +559,7 @@ Ana Anić - 120.000 (2 pl), cadcam kr, mkk, 2 ln`;
         }
         const cfg = CENOVNIK[k];
         return `
-          <tr>
+          <tr${zeroClass}>
             <td><strong>${NAZIVI[k]}</strong></td>
             <td class="num"><strong>${formatBroj(zbir[k])}</strong></td>
             <td class="num">${unosi[k]}</td>
